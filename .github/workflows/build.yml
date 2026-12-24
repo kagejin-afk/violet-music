@@ -1,0 +1,38 @@
+name: Build Violet Music APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Violet_Music_Source.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: unzip Violet_Music_Source.zip
+
+      - name: Prepare Android
+        working-directory: violet_music
+        run: flutter create --platforms=android .
+
+      - name: Install dependencies
+        working-directory: violet_music
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: violet_music
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Violet-Music-APK
+          path: violet_music/build/app/outputs/flutter-apk/app-release.apk
